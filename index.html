@@ -119,7 +119,7 @@ input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
 #pickbar{top:70px}#toast{bottom:20px;padding-block:10px}#toast button{min-height:36px}
 #pickbar button,#toast button{background:var(--paperink);color:var(--ink)}
 #note{position:absolute;inset:auto 0 45%;text-align:center;padding:0 24px;z-index:2;color:var(--soft)}
-@media(max-width:640px){#tools{right:12px}#find{flex:1;width:auto}#tools label span{padding:0 11px}}
+@media(max-width:640px){#map .leaflet-top{top:58px}#tools{right:12px}#find{flex:1;width:auto}#tools label span{padding:0 11px}}
 </style>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
@@ -157,10 +157,11 @@ input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
   #card.open{transform:none;visibility:visible}
   #card nav{display:flex;gap:8px;margin-bottom:14px}#card nav button{background:var(--line)}#card nav #shut{margin-left:auto}
   .pola{background:var(--paper);color:var(--paperink);padding:14px 14px 18px;border-radius:4px;rotate:-1.200deg;box-shadow:0 14px 0 -6px #1c133066}
-  .reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:1/.7;background:#2b1740;scrollbar-width:none}
+  .reel{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;aspect-ratio:1/.7;background:#2b1740;scrollbar-width:none}
   .reel::-webkit-scrollbar{display:none}
-  .reel>*{flex:0 0 100%;scroll-snap-align:center;margin:0;display:grid;place-items:center;overflow:hidden}
-  .reel img{width:100%;height:100%;object-fit:cover}
+  .reel>*{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;margin:0;display:grid;place-items:center;overflow:hidden}
+  /* middle of the photo sits on the middle of the frame, whatever the photo's shape */
+  .reel img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
   .reel p,.reel a{color:var(--soft);padding:20px;text-align:center;margin:0}
   .step{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:14px}
   .step button{background:#f0dfe0;color:var(--paperink)}
@@ -168,7 +169,7 @@ input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
   .pola .when{margin:4px 0 0;font-weight:600;color:#7a5570}
   .pola .love{font:700 20px/1.5 var(--hand);margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
   #card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}#card .row button:not(.main){background:var(--line)}
-  @media(max-width:640px){#card{top:auto;height:78%;width:100%;border-radius:24px 24px 0 0;transform:translateY(105%)}.reel{aspect-ratio:1/.52}}
+  @media(max-width:640px){#card{top:auto;height:78%;width:100%;border-radius:24px 24px 0 0;transform:translateY(105%)}.reel{aspect-ratio:1/1}}
   </style>
   <aside id="card" aria-label="Memory" tabindex="-1"></aside>
 </main>
