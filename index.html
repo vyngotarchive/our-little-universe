@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#140d24">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600&family=Nunito:wght@400;600;700&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
 /* One fixed night palette: plum sky, rose hearts, butter stars, cream paper */
@@ -14,7 +14,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color-scheme:dark;background:var(--sky);color:var(--ink);font:400 16px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+:root{--cute:"Baloo 2",Nunito,sans-serif;--hand:"Patrick Hand","Baloo 2",cursive}
+h1,h2,h3{font-family:var(--cute);font-weight:600;line-height:1.3;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--panel);cursor:pointer;font-weight:700}
 button:hover{background:var(--line)}
@@ -55,12 +56,12 @@ header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:14px
 header h1{font-size:clamp(24px,3vw,34px)}
 #stats{display:flex;gap:6px 22px;flex-wrap:wrap;flex:1;margin:0}
 #stats div{display:flex;align-items:baseline;gap:6px}
-#stats dd{order:-1;margin:0;font:600 24px/1 Fredoka,sans-serif;color:var(--rose);font-variant-numeric:tabular-nums}
+#stats dd{order:-1;margin:0;font:600 24px/1.2 var(--cute);color:var(--rose);font-variant-numeric:tabular-nums}
 #stats dt{color:var(--soft);font-size:15px}
 #acts{display:flex;gap:8px}
 #sync{display:flex;align-items:center;gap:8px;font-size:15px;padding:0 14px}#sync::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot,#8674a3)}
 #sync.live{--dot:#7fe3c2}#sync.saving{--dot:var(--star)}#sync.offline{--dot:#ff7d9c}
-@media(max-width:640px){header{padding:12px 16px;gap:8px 12px}header h1{flex-basis:100%;font-size:24px}#acts{order:4;width:100%}#acts #add{flex:1}#stats{order:3;flex-basis:100%;gap:4px 14px}#stats dd{font-size:19px}#stats dt{font-size:14px}}
+@media(max-width:640px){header{padding:12px 16px;gap:8px 12px}header h1{flex-basis:100%;font-size:25px}#acts{order:4;width:100%}#acts #add{flex:1}#stats{order:3;flex-basis:100%;gap:4px 14px}#stats dd{font-size:19px}#stats dt{font-size:14px}}
 </style>
 <header>
   <h1 id="title">Our little universe</h1>
@@ -86,12 +87,16 @@ main{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--sky)
 .leaflet-bar,.leaflet-touch .leaflet-bar{border:0;border-radius:22px;overflow:hidden}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--panel);color:var(--ink);border-color:var(--line);font-size:22px}
 .leaflet-bar a:hover{background:var(--line);color:var(--ink)}.leaflet-bar a.leaflet-disabled{background:var(--panel);color:#8674a3}
-.pin{position:relative}
 .pin svg{width:100%;height:100%;stroke:var(--deep);stroke-width:1.500px;transition:transform .18s;transform-origin:50% 100%}
 .pin.v{color:var(--rose)}.pin.b{color:var(--star)}.pin.h1{color:var(--rose)}.pin.h2{color:#5fc6d8}
 .pin:hover svg,.pin.on svg{transform:scale(1.35)}
-.pin span{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:13px;color:var(--ink);background:#140d24dd;border-radius:9px;padding:1px 8px;opacity:0;pointer-events:none}
-.pin:hover span,.pin:focus span,.pin.on span,.near .pin span{opacity:1}
+.pin span{position:absolute;white-space:nowrap;font:600 14px/22px var(--cute);color:var(--paperink);background:var(--paper);border:2px solid #0f0b22;border-radius:12px;padding:1px 10px 0;opacity:0;pointer-events:none}
+.pin span::after{content:"";position:absolute;width:8px;height:8px;background:inherit;border:solid #0f0b22;border-width:0 2px 2px 0}
+.pin .t{left:50%;bottom:calc(100% + 7px);transform:translateX(-50%)}.pin .t::after{left:50%;bottom:-6px;transform:translateX(-50%) rotate(45deg)}
+.pin .b{left:50%;top:calc(100% + 7px);transform:translateX(-50%)}.pin .b::after{left:50%;top:-6px;transform:translateX(-50%) rotate(225deg)}
+.pin .r{left:calc(100% + 7px);top:50%;transform:translateY(-50%)}.pin .r::after{left:-6px;top:50%;transform:translateY(-50%) rotate(135deg)}
+.pin .l{right:calc(100% + 7px);top:50%;transform:translateY(-50%)}.pin .l::after{right:-6px;top:50%;transform:translateY(-50%) rotate(-45deg)}
+.pin .show,.pin:hover span,.pin:focus span,.pin.on span{opacity:1}.leaflet-marker-icon.pin:hover{z-index:9999!important}
 #moon{position:absolute;left:-14px;bottom:-8px;width:clamp(150px,21vw,290px);z-index:2;pointer-events:none;transition:opacity .4s,transform .6s}
 #moon.away{opacity:0;transform:translateY(60px)}
 #moon .bob{animation:bob 5s ease-in-out infinite}
@@ -156,9 +161,9 @@ input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
   .reel p,.reel a{color:var(--soft);padding:20px;text-align:center;margin:0}
   .step{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:14px}
   .step button{background:#f0dfe0;color:var(--paperink)}
-  .pola h2{font-size:30px;margin-top:14px}
+  .pola h2{font-size:29px;margin-top:10px}
   .pola .when{margin:4px 0 0;font-weight:600;color:#7a5570}
-  .pola .love{font:500 26px/1.2 Caveat,cursive;margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pola .love{font:400 22px/1.4 var(--hand);margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
   #card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}#card .row button:not(.main){background:var(--line)}
   @media(max-width:640px){#card{top:auto;height:78%;width:100%;border-radius:24px 24px 0 0;transform:translateY(105%)}.reel{aspect-ratio:1/.52}}
   </style>
@@ -170,7 +175,7 @@ input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
 #strip button{flex:none;display:flex;gap:10px;align-items:center;text-align:left;padding:6px 16px 6px 6px;border-radius:10px;height:62px;line-height:1.200;max-width:240px}
 #strip img,#strip i{width:50px;height:50px;object-fit:cover;border-radius:6px;flex:none;background:var(--line);display:grid;place-items:center}
 #strip i svg{width:24px;height:24px}
-#strip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#strip small{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap}
+#strip b{display:block;font:600 16px/1.4 var(--cute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#strip small{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap}
 #strip button[aria-current]{background:var(--ink);color:var(--paperink)}#strip button[aria-current] small{color:#7a5570}
 #strip p{margin:0;height:62px;display:flex;align-items:center;color:var(--soft)}
 @media(max-width:640px){#strip{padding-inline:16px}}
@@ -396,7 +401,7 @@ const src=s=>{ /* photo value -> safe image address */
 let ALB={}; /* photo id -> data address, kept in its own Drive file */
 const okDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)?d:'';
 const okSpot=p=>p&&typeof p==='object'&&[p.lat,p.lng].every(x=>typeof x==='number'&&isFinite(x))&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180;
-const txt=(s,n)=>String(s??'').slice(0,n);
+const txt=(s,n)=>String(s??'').normalize('NFC').slice(0,n);
 const clean=d=>{ /* never trust a file: keep only known fields with sane values */
   if(!d||!Array.isArray(d.pins))throw Error('That file is not a map exported from here.');
   const seen=new Set,pins=d.pins.filter(okSpot).map(p=>{let id=/^[\w-]{1,40}$/.test(p.id)?p.id:uid();if(seen.has(id))id=uid();seen.add(id);
@@ -466,6 +471,13 @@ const landAt=(lat,lng)=>{let best=null,near=1.2;
 const countryAt=(a,o)=>{const n=landAt(a,o)?.properties.name||'';return NAMES[n]||n};
 const visible=()=>S.pins.filter(p=>(show==='all'||p.kind===show)&&(!query||fold(p.name+' '+p.country+' '+p.note).includes(query)));
 
+/* Name callouts: each takes the first free side of its pin. Where places crowd together, a name waits until you zoom in or tap. */
+let calloutT;const callouts=()=>{clearTimeout(calloutT);calloutT=setTimeout(()=>{if(!map)return;
+  const pins=[...document.querySelectorAll('#map .pin')].map(el=>{const q=el.getBoundingClientRect(),t=el.querySelector('span');return{el,t,q,w:t.offsetWidth,h:t.offsetHeight,rank:el.classList.contains('on')?0:el.classList.contains('v')?1:el.classList.contains('b')?2:3}}).sort((a,b)=>a.rank-b.rank);
+  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,area=$('map').getBoundingClientRect(),used=[...$('tools').children,...document.querySelectorAll('#map .leaflet-control-zoom'),...($('moon').classList.contains('away')?[]:[$('moon')])].map(e=>e.getBoundingClientRect());
+  const box=(p,c)=>{const x=(p.q.left+p.q.right)/2,y=(p.q.top+p.q.bottom)/2,l=c==='r'?p.q.right+7:c==='l'?p.q.left-7-p.w:x-p.w/2,t=c==='t'?p.q.top-7-p.h:c==='b'?p.q.bottom+7:y-p.h/2;return{left:l,right:l+p.w,top:t,bottom:t+p.h}};
+  for(const p of pins){let done='';for(const c of['t','b','r','l']){const k=box(p,c);if(k.left>=area.left&&k.right<=area.right&&k.top>=area.top&&k.bottom<=area.bottom&&!used.some(u=>hit(k,u))&&!pins.some(o=>o!==p&&hit(k,o.q))){used.push(k);done=c;break}}p.t.className=(done||'t')+(done?' show':'')}
+},30)};
 if(window.L){
   map=L.map('map',{zoomControl:false,minZoom:1,maxZoom:8,zoomSnap:.25,maxBounds:[[-72,-215],[86,215]],maxBoundsViscosity:.8});
   L.control.zoom({position:'topright'}).addTo(map);
@@ -474,20 +486,20 @@ if(window.L){
   try{LANDS=decode(window.WORLD)}catch{$('note').textContent='The country shapes did not load, so the map is only sky for now. Your pins still work. Reload to try again.';$('note').hidden=false}
   lands=L.geoJSON({type:'FeatureCollection',features:LANDS},{interactive:false,style:()=>({color:'#1c1330',weight:1,fillColor:'#3b2d5e',fillOpacity:1})}).addTo(map);
   lines=L.layerGroup().addTo(map);pinsL=L.layerGroup().addTo(map);
-  const far=()=>{const z=map.getZoom();$('map').classList.toggle('near',z>=4);$('moon').classList.toggle('away',z>=3.5)};
-  map.on('zoomend',far);far();
+  const far=()=>{const z=map.getZoom();callouts();$('moon').classList.toggle('away',z>=3.5)};
+  map.on('zoomend',far);map.on('moveend resize',callouts);far();document.fonts?.ready.then(callouts);
   map.on('click',e=>{if(picking){const g=e.latlng.wrap();stopPick();D.spot={name:'',country:countryAt(g.lat,g.lng),lat:+g.lat.toFixed(4),lng:+g.lng.toFixed(4)};openForm();$('pname').focus()}else if(sel)closeCard()});
   const mro=new ResizeObserver(()=>map.invalidateSize());mro.observe($('map'));
 }else{$('note').textContent='The map library did not load. Check your connection and reload. Your places are still listed below.';$('note').hidden=false}
 
-const icon=(k,on,name,cls='')=>L.divIcon({className:'pin '+(k==='visited'?'v':k==='bucket'?'b':cls)+(on?' on':''),iconSize:k==='visited'?[28,35]:[32,32],iconAnchor:k==='visited'?[14,34]:[16,k==='bucket'?18:18],html:`<svg><use href="#${k==='visited'?'heart':k==='bucket'?'star':'home'}"/></svg><span>${esc(name)}</span>`});
+const icon=(k,on,name,cls='')=>L.divIcon({className:'pin '+(k==='visited'?'v':k==='bucket'?'b':cls)+(on?' on':''),iconSize:k==='visited'?[30,37]:[34,34],iconAnchor:k==='visited'?[15,36]:[17,17],html:`<svg><use href="#${k==='visited'?'heart':k==='bucket'?'star':'home'}"/></svg><span class="t">${esc(name)}</span>`});
 const drawMap=()=>{if(!map)return;
   const V=new Set,B=new Set;for(const p of S.pins){const f=landAt(p.lat,p.lng);if(f)(p.kind==='visited'?V:B).add(f.properties.name)}
   lands.setStyle(f=>({fillColor:V.has(f.properties.name)?'#8c3f6b':B.has(f.properties.name)?'#6a5a63':'#3b2d5e'}));
   lines.clearLayers();pinsL.clearLayers();
   if(show!=='bucket'&&!query){const done=new Set;for(const h of S.homes.length?homes():[null])for(const[a,b]of legs(S.pins,h)){if(a!==h&&b!==h){const k=a.id+b.id;if(done.has(k))continue;done.add(k)}for(const s of arc(a,b))L.polyline(s,{color:h&&(a===h||b===h)?TINT[h.id]:'#ff9ab2',weight:1.800,opacity:.75,dashArray:'2 7',lineCap:'round',interactive:false}).addTo(lines)}}
   for(const h of homes())L.marker([h.lat,h.lng],{icon:icon('home',false,whose(h)+': '+h.name,h.id==='home-1'?'h1':'h2'),keyboard:false,interactive:false}).addTo(pinsL);
-  for(const p of visible())L.marker([p.lat,p.lng],{icon:icon(p.kind,p.id===sel,p.name),alt:p.name,title:'',riseOnHover:true,zIndexOffset:p.id===sel?2000:p.kind==='visited'?500:0}).on('click',()=>picking||openCard(p.id)).addTo(pinsL)};
+  for(const p of visible())L.marker([p.lat,p.lng],{icon:icon(p.kind,p.id===sel,p.name),alt:p.name,title:'',riseOnHover:true,riseOffset:3000,zIndexOffset:p.id===sel?2000:p.kind==='visited'?500:0}).on('click',()=>picking||openCard(p.id)).addTo(pinsL);callouts()};
 const fly=p=>{if(!map)return;const z=Math.max(map.getZoom(),4),small=innerWidth<=640,el=$('map');
   const c=map.unproject(map.project([p.lat,p.lng],z).add(small?[0,el.clientHeight*.36]:[Math.min(410,el.clientWidth*.5)/2,0]),z);
   calm?map.setView(c,z):map.flyTo(c,z,{duration:1.1})};
@@ -595,15 +607,15 @@ $('form').onsubmit=e=>{e.preventDefault();const bad=(m,i)=>{$('ferr').textConten
   if(!D.spot)return bad('Choose a place first.','place');
   if(!D.spot.name.trim())return bad('Give this pin a name.','pname');
   if(D.start&&D.end&&D.end<D.start)return bad('The end date is before the start date.','d2');
-  const p={id:D.id||uid(),name:D.spot.name.trim().slice(0,80),country:D.spot.country.trim().slice(0,60),lat:D.spot.lat,lng:D.spot.lng,kind:D.kind,start:D.start,end:D.end,note:D.note.trim(),photos:D.photos,edited:Date.now()};
+  const p={id:D.id||uid(),name:txt(D.spot.name.trim(),80),country:txt(D.spot.country.trim(),60),lat:D.spot.lat,lng:D.spot.lng,kind:D.kind,start:D.start,end:D.end,note:txt(D.note.trim(),1200),photos:D.photos,edited:Date.now()};
   const err=commit({...S,pins:S.pins.some(x=>x.id===p.id)?S.pins.map(x=>x.id===p.id?p:x):[...S.pins,p]});if(err)return bad(err);
   $('dlg').close();D=blank();show='all';$('show-all').checked=true;query='';$('find').value='';openCard(p.id)};
 
 /* ---------- Settings, export, import ---------- */
 let incoming=null;
 const homeSlot=n=>{const id='home-'+n,get=()=>S.homes.find(h=>h.id===id),others=()=>S.homes.filter(h=>h.id!==id);
-  const clear=searcher($('base'+n),$('hhits'+n),p=>{commit({...S,homes:[...others(),{id,name:p.name,country:p.country,lat:p.lat,lng:p.lng,kind:'home',start:'',end:'',note:'',photos:[],by:$('who'+n).value.trim()}]});$('base'+n).value=p.name;farUI()});
-  $('who'+n).onchange=e=>{const h=get();if(h){commit({...S,homes:[...others(),{...h,by:e.target.value.trim()}]});farUI()}};
+  const clear=searcher($('base'+n),$('hhits'+n),p=>{commit({...S,homes:[...others(),{id,name:p.name,country:p.country,lat:p.lat,lng:p.lng,kind:'home',start:'',end:'',note:'',photos:[],by:txt($('who'+n).value.trim(),30)}]});$('base'+n).value=p.name;farUI()});
+  $('who'+n).onchange=e=>{const h=get();if(h){commit({...S,homes:[...others(),{...h,by:txt(e.target.value.trim(),30)}]});farUI()}};
   $('base'+n).addEventListener('change',e=>{if(!e.target.value.trim()&&get()){commit({...S,homes:others()});farUI()}});
   return()=>{const h=get();$('who'+n).value=h?.by||'';$('base'+n).value=h?.name||'';clear()}};
 const farUI=()=>{const h=homes(),n=x=>Math.round(x).toLocaleString('en-US');$('far').textContent=h.map(x=>`${whose(x)}: ${n(walked(x))} miles.`).join(' ')+(h.length===2?` Your homes are ${n(miles(h[0],h[1]))} miles apart.`:'')};
@@ -611,7 +623,7 @@ const slots=[homeSlot(1),homeSlot(2)];
 const refs=s=>new Set(s.pins.flatMap(p=>p.photos).filter(x=>x.startsWith('ph:')).map(x=>x.slice(3)));
 const room=()=>{const n=refs(S).size;$('roomt').textContent=`${n} ${plural(n,'photo','photos')} saved in Google Drive.`;$('mine').value=me.name;linkUI()};
 $('gear').onclick=()=>{$('mname').value=S.name;slots.forEach(f=>f());farUI();$('how').hidden=true;$('ierr').textContent='';room();$('set').showModal()};
-$('mname').onchange=e=>commit({...S,name:e.target.value.trim()||'Our little universe'});
+$('mname').onchange=e=>commit({...S,name:txt(e.target.value.trim(),40)||'Our little universe'});
 $('done').onclick=()=>$('set').close();
 $('exp').onclick=async()=>{const n=new Date,file=`our-map-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`,data=JSON.stringify({...S,gone:{},homes:[],pins:all(S).map(p=>({...p,photos:p.photos.map(s=>s.startsWith('ph:')?src(s):s).filter(Boolean)}))},null,1);$('ierr').textContent='';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
