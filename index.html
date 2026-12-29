@@ -466,7 +466,12 @@ const arc=(a,b)=>{ /* great circle, cut where it crosses the date line */
 /* ---------- Map ---------- */
 const NAMES={'Korea':'South Korea','Dem. Rep. Korea':'North Korea','Czech Rep.':'Czechia','Dominican Rep.':'Dominican Republic','Lao PDR':'Laos','Bosnia and Herz.':'Bosnia and Herzegovina','Central African Rep.':'Central African Republic','Dem. Rep. Congo':'DR Congo','Eq. Guinea':'Equatorial Guinea','S. Sudan':'South Sudan','W. Sahara':'Western Sahara','Solomon Is.':'Solomon Islands','Falkland Is.':'Falkland Islands','Fr. Polynesia':'French Polynesia',"Côte d'Ivoire":'Ivory Coast'};
 const decode=w=>{const ring=(s,o)=>{if(typeof s!=='string')return s;let x=o[0],y=o[1],r=[];for(let i=0;i<s.length;i+=2){let a=s.charCodeAt(i)-64,b=s.charCodeAt(i+1)-64;a=(a>>1)^-(a&1);b=(b>>1)^-(b&1);x+=a;y+=b;r.push([x/1024,y/1024])}return r};
-  return w.features.map(f=>{const g=f.geometry,e=g.encodeOffsets||[];return{type:'Feature',properties:{name:f.properties.name},geometry:{type:g.type,coordinates:g.type==='Polygon'?g.coordinates.map((s,i)=>ring(s,e[i])):g.coordinates.map((p,i)=>p.map((s,j)=>ring(s,e[i]?.[j])))}}})};
+  /* The map file holds a few empty shapes (one is in China). Drop them here so no later step trips over one. */
+  const good=p=>p.filter(x=>Array.isArray(x)&&x.length>3),out=[];
+  for(const f of w.features){const g=f.geometry;if(!g||!Array.isArray(g.coordinates))continue;const one=g.type==='Polygon',e=g.encodeOffsets||[];
+    const list=(one?[g.coordinates]:g.coordinates).map((p,i)=>{const o=one?e:e[i]||[];return Array.isArray(p)&&p.length&&(typeof p[0]!=='string'||o[0])?good(p.map((s,j)=>typeof s==='string'&&!o[j]?[]:ring(s,o[j]))):[]}).filter(p=>p.length);
+    if(list.length)out.push({type:'Feature',properties:{name:f.properties?.name||''},geometry:{type:'MultiPolygon',coordinates:list}})}
+  return out};
 let LANDS=[],map=null,lands,lines,pinsL,sel=null,show='all',query='',picking=false;
 const polys=f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
 const inRing=(x,y,r)=>{let k=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[c,d]=r[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)k=!k}return k};
@@ -499,13 +504,16 @@ if(window.L){
 }else{$('note').textContent='The map library did not load. Check your connection and reload. Your places are still listed below.';$('note').hidden=false}
 
 const icon=(k,on,name,cls='')=>L.divIcon({className:'pin '+(k==='visited'?'v':k==='bucket'?'b':cls)+(on?' on':''),iconSize:k==='visited'?[30,37]:[34,34],iconAnchor:k==='visited'?[15,36]:[17,17],html:`<svg><use href="#${k==='visited'?'heart':k==='bucket'?'star':'home'}"/></svg><span class="t">${esc(name)}</span>`});
-const drawMap=()=>{if(!map)return;
-  const V=new Set,B=new Set;for(const p of S.pins){const f=landAt(p.lat,p.lng);if(f)(p.kind==='visited'?V:B).add(f.properties.name)}
-  lands.setStyle(f=>({fillColor:V.has(f.properties.name)?'#8c3f6b':B.has(f.properties.name)?'#6a5a63':'#3b2d5e'}));
-  lines.clearLayers();pinsL.clearLayers();
-  if(show!=='bucket'&&!query){const done=new Set;for(const h of S.homes.length?homes():[null])for(const[a,b]of legs(S.pins,h)){if(a!==h&&b!==h){const k=a.id+b.id;if(done.has(k))continue;done.add(k)}for(const s of arc(a,b))L.polyline(s,{color:h&&(a===h||b===h)?TINT[h.id]:'#ff9ab2',weight:1.800,opacity:.75,dashArray:'2 7',lineCap:'round',interactive:false}).addTo(lines)}}
+/* The map is drawn in separate parts: if one fails, the others still show, and saving and closing never stop */
+const part=(what,f)=>{try{f()}catch(e){console.error('Map part failed: '+what,e)}};
+const drawMap=()=>{if(!map)return;part('countries',drawLands);part('lines',drawLines);part('pins',drawPins);callouts()};
+const drawLands=()=>{const V=new Set,B=new Set;for(const p of S.pins){const f=landAt(p.lat,p.lng);if(f)(p.kind==='visited'?V:B).add(f.properties.name)}
+  lands.setStyle(f=>({fillColor:V.has(f.properties.name)?'#8c3f6b':B.has(f.properties.name)?'#6a5a63':'#3b2d5e'}))};
+const drawLines=()=>{lines.clearLayers();
+  if(show!=='bucket'&&!query){const done=new Set;for(const h of S.homes.length?homes():[null])for(const[a,b]of legs(S.pins,h)){if(a!==h&&b!==h){const k=a.id+b.id;if(done.has(k))continue;done.add(k)}for(const s of arc(a,b))L.polyline(s,{color:h&&(a===h||b===h)?TINT[h.id]:'#ff9ab2',weight:2.500,opacity:.9,dashArray:'2 8',lineCap:'round',interactive:false}).addTo(lines)}}};
+const drawPins=()=>{pinsL.clearLayers();
   for(const h of homes())L.marker([h.lat,h.lng],{icon:icon('home',false,whose(h)+': '+h.name,h.id==='home-1'?'h1':'h2'),keyboard:false,interactive:false}).addTo(pinsL);
-  for(const p of visible())L.marker([p.lat,p.lng],{icon:icon(p.kind,p.id===sel,p.name),alt:p.name,title:'',riseOnHover:true,riseOffset:3000,zIndexOffset:p.id===sel?2000:p.kind==='visited'?500:0}).on('click',()=>picking||openCard(p.id)).addTo(pinsL);callouts()};
+  for(const p of visible())L.marker([p.lat,p.lng],{icon:icon(p.kind,p.id===sel,p.name),alt:p.name,title:'',riseOnHover:true,riseOffset:3000,zIndexOffset:p.id===sel?2000:p.kind==='visited'?500:0}).on('click',()=>picking||openCard(p.id)).addTo(pinsL)};
 const fly=p=>{if(!map)return;const z=Math.max(map.getZoom(),4),small=innerWidth<=640,el=$('map');
   const c=map.unproject(map.project([p.lat,p.lng],z).add(small?[0,el.clientHeight*.36]:[Math.min(410,el.clientWidth*.5)/2,0]),z);
   calm?map.setView(c,z):map.flyTo(c,z,{duration:1.1})};
